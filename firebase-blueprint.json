@@ -1,0 +1,641 @@
+{
+  "entities": {
+    "UserPublicProfile": {
+      "title": "UserPublicProfile",
+      "description": "Public user profile information without PII.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "role": {
+          "type": "string",
+          "enum": ["user", "admin"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "role", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Isolated PII for the user account.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 256
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "updatedAt"]
+    },
+    "YardStoreDoc": {
+      "title": "YardStoreDoc",
+      "description": "Certified salvage yard store profile persisted in Firestore.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "nameAr": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "nameEn": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "category": {
+          "type": "string",
+          "enum": ["cars", "trucks", "heavy_machinery", "scrap_metals"]
+        },
+        "categoryLabelAr": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "city": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "district": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "licenseNumber": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "ownerName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "whatsapp": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "verified": {
+          "type": "boolean"
+        },
+        "averageRating": {
+          "type": "number"
+        },
+        "ratingCount": {
+          "type": "integer"
+        },
+        "totalListings": {
+          "type": "integer"
+        },
+        "descriptionAr": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "freeSubscription": {
+          "type": "boolean"
+        },
+        "commissionRate": {
+          "type": "number"
+        },
+        "oathPledgeAccepted": {
+          "type": "boolean"
+        },
+        "isOpen": {
+          "type": "boolean"
+        },
+        "workingHours": {
+          "type": "object",
+          "properties": {
+            "openHour": { "type": "integer" },
+            "openMinute": { "type": "integer" },
+            "closeHour": { "type": "integer" },
+            "closeMinute": { "type": "integer" },
+            "daysOpen": { "type": "array", "items": { "type": "integer" } },
+            "labelAr": { "type": "string", "maxLength": 120 }
+          }
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerUid",
+        "nameAr",
+        "category",
+        "city",
+        "averageRating",
+        "ratingCount",
+        "oathPledgeAccepted",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StoreRatingDoc": {
+      "title": "StoreRatingDoc",
+      "description": "Per-user 1 to 5 star rating on a salvage yard store.",
+      "type": "object",
+      "properties": {
+        "storeId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "rating": {
+          "type": "integer"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["storeId", "userId", "rating", "updatedAt"]
+    },
+    "ClassifiedAdDoc": {
+      "title": "ClassifiedAdDoc",
+      "description": "User or yard classified ad for used auto parts or scrap.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "titleAr": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 200
+        },
+        "titleEn": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "category": {
+          "type": "string",
+          "enum": ["cars", "trucks", "heavy_machinery", "scrap_metals"]
+        },
+        "sellerType": {
+          "type": "string",
+          "enum": ["individual", "yard_store"]
+        },
+        "sellerName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "city": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "district": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "price": {
+          "type": "number"
+        },
+        "priceType": {
+          "type": "string",
+          "enum": ["fixed", "negotiable", "per_weight"]
+        },
+        "warrantyDays": {
+          "type": "integer"
+        },
+        "descriptionAr": {
+          "type": "string",
+          "maxLength": 1500
+        },
+        "vehicleCompatible": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "sold", "expired"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerUid",
+        "titleAr",
+        "category",
+        "sellerType",
+        "city",
+        "price",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ChatMessageDoc": {
+      "title": "ChatMessageDoc",
+      "description": "Persisted Gemini chat message per authenticated user.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["user", "model"]
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8000
+        },
+        "model": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "userId", "role", "text", "model", "createdAt"]
+    },
+    "RescueProviderDoc": {
+      "title": "RescueProviderDoc",
+      "description": "Free-registered roadside workshop, tire shop (bansher), mobile mechanic, or flatbed/winch provider.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "nameAr": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "serviceType": {
+          "type": "string",
+          "enum": ["bansher", "workshop", "flatbed", "mobile_mechanic"]
+        },
+        "city": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "district": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "streetDescription": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "nearestLandmark": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 32
+        },
+        "whatsapp": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "is24Hours": { "type": "boolean" },
+        "servicesOffered": {
+          "type": "array",
+          "items": { "type": "string", "maxLength": 80 }
+        },
+        "freeRegistered": { "type": "boolean" },
+        "verified": { "type": "boolean" },
+        "rating": { "type": "number" },
+        "ratingCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "ownerUid",
+        "nameAr",
+        "serviceType",
+        "city",
+        "phone",
+        "lat",
+        "lng",
+        "is24Hours",
+        "freeRegistered",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "RescueRequestDoc": {
+      "title": "RescueRequestDoc",
+      "description": "Roadside rescue / flatbed / winch dispatch request with driver PII isolated to owner.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "requesterName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 32
+        },
+        "vehicleInfo": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "issueType": {
+          "type": "string",
+          "enum": ["flatbed", "winch", "bansher", "battery", "mechanical"]
+        },
+        "issueDetails": {
+          "type": "string",
+          "maxLength": 800
+        },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "streetDescription": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "nearestLandmark": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "destinationText": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "compassHeading": { "type": "number" },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "dispatched", "completed"]
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "ownerUid",
+        "requesterName",
+        "phone",
+        "vehicleInfo",
+        "issueType",
+        "lat",
+        "lng",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "FavoriteItemDoc": {
+      "title": "FavoriteItemDoc",
+      "description": "User saved favorite part, yard store, or classified ad synced across devices in Firestore.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "itemId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "itemType": {
+          "type": "string",
+          "enum": ["part", "store", "ad"]
+        },
+        "titleAr": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "titleEn": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "subtitleAr": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "price": { "type": "number" },
+        "priceUnitAr": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "city": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "image": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "userId", "itemId", "itemType", "titleAr", "createdAt"]
+    },
+    "DeletionRequestDoc": {
+      "title": "DeletionRequestDoc",
+      "description": "Authenticated user account or data deletion request compliant with Google Play Data Safety and Saudi PDPL.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 256
+        },
+        "scope": {
+          "type": "string",
+          "enum": ["full_account", "chats_and_favorites", "ads_and_requests"]
+        },
+        "reason": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "completed"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "ownerUid", "email", "scope", "status", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserPublicProfile" },
+      "description": "Public user profile document owned by userId."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Isolated PII document accessible only by the owner."
+    },
+    "/users/{userId}/chats/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessageDoc" },
+      "description": "User's persisted Gemini chatbot conversation history."
+    },
+    "/users/{userId}/favorites/{favoriteId}": {
+      "schema": { "$ref": "#/entities/FavoriteItemDoc" },
+      "description": "User's private saved favorites list (parts, stores, ads) synced across devices."
+    },
+    "/stores/{storeId}": {
+      "schema": { "$ref": "#/entities/YardStoreDoc" },
+      "description": "Publicly readable certified yard stores; owner-controlled creation and updates."
+    },
+    "/stores/{storeId}/ratings/{userId}": {
+      "schema": { "$ref": "#/entities/StoreRatingDoc" },
+      "description": "Per-user 1-5 star ratings for yard stores."
+    },
+    "/classifieds/{adId}": {
+      "schema": { "$ref": "#/entities/ClassifiedAdDoc" },
+      "description": "Publicly readable marketplace ads; owner-controlled writes with terminal status lock."
+    },
+    "/rescue_providers/{providerId}": {
+      "schema": { "$ref": "#/entities/RescueProviderDoc" },
+      "description": "Publicly browsable free-registered workshops, tire shops, and flatbed/winch operators."
+    },
+    "/rescue_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/RescueRequestDoc" },
+      "description": "Owner-isolated roadside rescue and flatbed dispatch requests."
+    },
+    "/deletion_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/DeletionRequestDoc" },
+      "description": "Owner-isolated account and personal data deletion requests."
+    }
+  }
+}

@@ -1,0 +1,26 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.run.europe_west2.ais_pre_sd6cv2b4z5hu6hs3umq6jy_830735652794.twa",
+      "sha256_cert_fingerprints": [
+        "1E:81:23:D1:97:3F:BA:93:6B:CC:EF:F9:1E:5E:68:E5:8F:4E:CF:F4:EB:C6:04:89:48:D2:1C:6B:56:A7:01:E3"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "cloud.qitahpartscompass.app",
+      "sha256_cert_fingerprints": [
+        "84:4C:03:12:9E:C7:B0:8A:FD:27:52:12:88:90:AF:B4:16:9E:06:A3:31:1F:CC:73:BF:69:84:13:78:2E:E6:AF"
+      ]
+    }
+  }
+]

@@ -1,0 +1,23 @@
+Time Zone : Asia/Riyadh
+Chat Started : Sun, 25 Oct 2026 21:55:37
+
+
+(Sun, 25 Oct 2026 21:55:37) Samsung support : Card: :يرجى إختيار اللغة Arabic, English
+
+(Sun, 25 Oct 2026 21:55:41) Murad Alzhrani : Arabic
+TextPostBack: Arabic
+
+(Sun, 25 Oct 2026 21:55:44) Samsung support : شكراً لاختيارك اللغة العربية. لقد تم تسجيل تفضيلك للغة. مرحباً بك في خدمة دعم 
+Samsung AI! يسعدنا مساعدتك اليوم. يرجى تزويدنا بالمعلومات المطلوبة أدناه لنتمكن 
+من مساعدتك في أسرع وقت ممكن.
+
+(Sun, 25 Oct 2026 21:55:44) Samsung support : ContactDetailsForm: تفاصيل التسجيل
+
+(Sun, 25 Oct 2026 21:56:31) Murad Alzhrani : Done
+ContactDetailsPostBack: FIRST_NAME:Murad LAST_NAME:Alzhrani 
+EMAIL:d20udbr@gmail.com PHONE_NO:0507738454 
+b1f7ca2c-1139-4a6e-ba8a-ffd06923eb55:[قرأت وأوافق على سياسة وخصوصية Samsung]
+
+(Sun, 25 Oct 2026 21:56:34) Samsung support :  مرحبًا Murad, أنا هنا لمساعدتك في منتجات Samsung الخاصة بك — من الإعداد وحل 
+المشكلات إلى الضمان والإصلاحات.
+

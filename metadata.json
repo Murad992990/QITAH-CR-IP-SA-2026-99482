@@ -1,0 +1,12 @@
+{
+  "name": "Remix Remix Remix Qitah Parts Compass",
+  "description": "قطعة منصة لقطع غيار السيارات المستعملة تشاليح معتمدة، أصلية وكالة ومبدل تجاري  مع فحص و رقم وتوصيل للمدن",
+  "requestFramePermissions": [
+    "microphone",
+    "camera",
+    "geolocation"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

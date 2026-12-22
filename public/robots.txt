@@ -1,0 +1,27 @@
+# Robots.txt for Qitah Parts Compass (All Search Engines)
+User-agent: *
+Allow: /
+Allow: /privacy-policy
+Allow: /delete-account
+Allow: /manifest.webmanifest
+Allow: /.well-known/
+Disallow: /assets/aistudio/
+Disallow: /api/
+
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: Applebot
+Allow: /
+
+User-agent: Yandex
+Allow: /
+
+User-agent: DuckDuckBot
+Allow: /
+
+# Sitemap location for Google Search Console, Bing, Yandex, and all web crawlers
+Sitemap: https://remix-remix-remix-qitah-parts-compass-8459.ai.studio/sitemap.xml

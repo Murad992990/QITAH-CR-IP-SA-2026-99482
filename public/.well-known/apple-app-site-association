@@ -1,0 +1,21 @@
+{
+  "applinks": {
+    "apps": [],
+    "details": [
+      {
+        "appID": "TEAMID.cloud.qitahpartscompass.ios",
+        "appIDs": ["TEAMID.cloud.qitahpartscompass.ios"],
+        "paths": ["*"],
+        "components": [
+          {
+            "/": "/*",
+            "comment": "Matches all Qitah app routes and deep links"
+          }
+        ]
+      }
+    ]
+  },
+  "webcredentials": {
+    "apps": ["TEAMID.cloud.qitahpartscompass.ios"]
+  }
+}

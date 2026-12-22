@@ -1,0 +1,458 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Reusable Hardened Helpers ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(uid) {
+      return isVerifiedUser() && request.auth.uid == uid;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    // --- Entity Validation Blueprints ---
+    function isValidUserPublicProfile(data, uid) {
+      return data.keys().hasAll(['uid', 'displayName', 'role', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'photoURL', 'role', 'createdAt', 'updatedAt'])
+        && data.uid == uid
+        && isValidId(data.uid)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
+        && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 512))
+        && data.role is string && data.role in ['user', 'admin']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserPrivateInfo(data, uid) {
+      return data.keys().hasAll(['uid', 'email', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'phone', 'updatedAt'])
+        && data.uid == uid
+        && isValidId(data.uid)
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 256
+        && (!('phone' in data) || (data.phone is string && data.phone.size() <= 32))
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidChatMessage(data, uid) {
+      return data.keys().hasAll(['id', 'userId', 'role', 'text', 'model', 'createdAt'])
+        && data.keys().hasOnly(['id', 'userId', 'role', 'text', 'model', 'createdAt'])
+        && isValidId(data.id)
+        && data.userId == uid
+        && data.role is string && data.role in ['user', 'model']
+        && data.text is string && data.text.size() >= 1 && data.text.size() <= 8000
+        && data.model is string && data.model.size() >= 1 && data.model.size() <= 64
+        && data.createdAt is timestamp;
+    }
+
+    function isValidFavoriteItem(data, uid, favId) {
+      return data.keys().hasAll(['id', 'userId', 'itemId', 'itemType', 'titleAr', 'createdAt'])
+        && data.keys().hasOnly([
+          'id', 'userId', 'itemId', 'itemType', 'titleAr', 'titleEn',
+          'subtitleAr', 'price', 'priceUnitAr', 'city', 'image', 'createdAt'
+        ])
+        && data.id == favId
+        && isValidId(data.id)
+        && data.userId == uid
+        && isValidId(data.userId)
+        && isValidId(data.itemId)
+        && data.itemType is string && data.itemType in ['part', 'store', 'ad']
+        && data.titleAr is string && data.titleAr.size() >= 1 && data.titleAr.size() <= 200
+        && (!('titleEn' in data) || (data.titleEn is string && data.titleEn.size() <= 200))
+        && (!('subtitleAr' in data) || (data.subtitleAr is string && data.subtitleAr.size() <= 200))
+        && (!('price' in data) || (data.price is number && data.price >= 0))
+        && (!('priceUnitAr' in data) || (data.priceUnitAr is string && data.priceUnitAr.size() <= 32))
+        && (!('city' in data) || (data.city is string && data.city.size() <= 64))
+        && (!('image' in data) || (data.image is string && data.image.size() <= 512))
+        && data.createdAt is timestamp;
+    }
+
+    function isValidYardStore(data, storeId) {
+      return data.keys().hasAll([
+          'id', 'ownerUid', 'nameAr', 'category', 'city',
+          'averageRating', 'ratingCount', 'oathPledgeAccepted', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerUid', 'nameAr', 'nameEn', 'category', 'categoryLabelAr',
+          'city', 'district', 'licenseNumber', 'ownerName', 'phone', 'whatsapp',
+          'verified', 'rating', 'reviewsCount', 'averageRating', 'ratingCount',
+          'totalListings', 'specialties', 'descriptionAr', 'availableCarsForParts',
+          'freeSubscription', 'commissionRate', 'oathPledgeAccepted', 'isOpen', 'workingHours', 'createdAt', 'updatedAt'
+        ])
+        && data.id == storeId
+        && isValidId(data.id)
+        && isValidId(data.ownerUid)
+        && data.nameAr is string && data.nameAr.size() >= 2 && data.nameAr.size() <= 160
+        && (!('nameEn' in data) || (data.nameEn is string && data.nameEn.size() <= 160))
+        && data.category is string && data.category in ['cars', 'trucks', 'heavy_machinery', 'scrap_metals']
+        && (!('categoryLabelAr' in data) || (data.categoryLabelAr is string && data.categoryLabelAr.size() <= 100))
+        && data.city is string && data.city.size() >= 1 && data.city.size() <= 64
+        && (!('district' in data) || (data.district is string && data.district.size() <= 120))
+        && (!('licenseNumber' in data) || (data.licenseNumber is string && data.licenseNumber.size() <= 64))
+        && (!('ownerName' in data) || (data.ownerName is string && data.ownerName.size() <= 100))
+        && (!('phone' in data) || (data.phone is string && data.phone.size() <= 32))
+        && (!('whatsapp' in data) || (data.whatsapp is string && data.whatsapp.size() <= 32))
+        && (!('verified' in data) || data.verified is bool)
+        && data.averageRating is number && data.averageRating >= 1 && data.averageRating <= 5
+        && data.ratingCount is int && data.ratingCount >= 0
+        && (!('rating' in data) || (data.rating is number && data.rating >= 1 && data.rating <= 5))
+        && (!('reviewsCount' in data) || (data.reviewsCount is int && data.reviewsCount >= 0))
+        && (!('totalListings' in data) || (data.totalListings is int && data.totalListings >= 0))
+        && (!('specialties' in data) || (data.specialties is list && data.specialties.size() <= 15 && (data.specialties.size() == 0 || data.specialties[0] is string)))
+        && (!('descriptionAr' in data) || (data.descriptionAr is string && data.descriptionAr.size() <= 1000))
+        && (!('availableCarsForParts' in data) || (data.availableCarsForParts is list && data.availableCarsForParts.size() <= 30 && (data.availableCarsForParts.size() == 0 || data.availableCarsForParts[0] is string)))
+        && (!('freeSubscription' in data) || data.freeSubscription is bool)
+        && (!('commissionRate' in data) || (data.commissionRate is number && data.commissionRate >= 0 && data.commissionRate <= 0.1))
+        && (!('isOpen' in data) || data.isOpen is bool)
+        && (!('workingHours' in data) || (
+          data.workingHours is map
+          && data.workingHours.keys().hasAll(['openHour', 'openMinute', 'closeHour', 'closeMinute', 'daysOpen'])
+          && data.workingHours.keys().hasOnly(['openHour', 'openMinute', 'closeHour', 'closeMinute', 'daysOpen', 'labelAr'])
+          && data.workingHours.openHour is int && data.workingHours.openHour >= 0 && data.workingHours.openHour <= 23
+          && data.workingHours.openMinute is int && data.workingHours.openMinute >= 0 && data.workingHours.openMinute <= 59
+          && data.workingHours.closeHour is int && data.workingHours.closeHour >= 0 && data.workingHours.closeHour <= 23
+          && data.workingHours.closeMinute is int && data.workingHours.closeMinute >= 0 && data.workingHours.closeMinute <= 59
+          && data.workingHours.daysOpen is list && data.workingHours.daysOpen.size() <= 7
+          && (!('labelAr' in data.workingHours) || (data.workingHours.labelAr is string && data.workingHours.labelAr.size() <= 120))
+        ))
+        && data.oathPledgeAccepted == true
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidStoreRating(data, storeId, userId) {
+      return data.keys().hasAll(['storeId', 'userId', 'rating', 'updatedAt'])
+        && data.keys().hasOnly(['storeId', 'userId', 'rating', 'updatedAt'])
+        && data.storeId == storeId
+        && data.userId == userId
+        && isValidId(data.storeId)
+        && isValidId(data.userId)
+        && data.rating is int && data.rating >= 1 && data.rating <= 5
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidClassifiedAd(data, adId) {
+      return data.keys().hasAll([
+          'id', 'ownerUid', 'titleAr', 'category', 'sellerType',
+          'city', 'price', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerUid', 'titleAr', 'titleEn', 'category', 'sellerType',
+          'sellerName', 'city', 'district', 'price', 'priceUnitAr', 'priceType',
+          'warrantyDays', 'warrantyTermsAr', 'descriptionAr', 'vehicleCompatible',
+          'locationDetails', 'yardStoreId', 'yardStoreName', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.id == adId
+        && isValidId(data.id)
+        && isValidId(data.ownerUid)
+        && data.titleAr is string && data.titleAr.size() >= 2 && data.titleAr.size() <= 200
+        && (!('titleEn' in data) || (data.titleEn is string && data.titleEn.size() <= 200))
+        && data.category is string && data.category in ['cars', 'trucks', 'heavy_machinery', 'scrap_metals']
+        && data.sellerType is string && data.sellerType in ['individual', 'yard_store']
+        && (!('sellerName' in data) || (data.sellerName is string && data.sellerName.size() <= 100))
+        && data.city is string && data.city.size() >= 1 && data.city.size() <= 64
+        && (!('district' in data) || (data.district is string && data.district.size() <= 120))
+        && data.price is number && data.price >= 0
+        && (!('priceUnitAr' in data) || (data.priceUnitAr is string && data.priceUnitAr.size() <= 32))
+        && (!('priceType' in data) || (data.priceType is string && data.priceType in ['fixed', 'negotiable', 'per_weight']))
+        && (!('warrantyDays' in data) || (data.warrantyDays is int && data.warrantyDays >= 0 && data.warrantyDays <= 365))
+        && (!('warrantyTermsAr' in data) || (data.warrantyTermsAr is string && data.warrantyTermsAr.size() <= 500))
+        && (!('descriptionAr' in data) || (data.descriptionAr is string && data.descriptionAr.size() <= 1500))
+        && (!('vehicleCompatible' in data) || (data.vehicleCompatible is string && data.vehicleCompatible.size() <= 300))
+        && (!('locationDetails' in data) || (data.locationDetails is string && data.locationDetails.size() <= 200))
+        && (!('yardStoreId' in data) || isValidId(data.yardStoreId))
+        && (!('yardStoreName' in data) || (data.yardStoreName is string && data.yardStoreName.size() <= 160))
+        && data.status is string && data.status in ['active', 'sold', 'expired']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidRescueProvider(data, providerId) {
+      return data.keys().hasAll([
+          'id', 'ownerUid', 'nameAr', 'serviceType', 'city',
+          'phone', 'lat', 'lng', 'is24Hours', 'freeRegistered', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerUid', 'nameAr', 'serviceType', 'city', 'district',
+          'streetDescription', 'nearestLandmark', 'phone', 'whatsapp',
+          'lat', 'lng', 'is24Hours', 'servicesOffered', 'freeRegistered',
+          'verified', 'rating', 'ratingCount', 'createdAt', 'updatedAt'
+        ])
+        && data.id == providerId
+        && isValidId(data.id)
+        && isValidId(data.ownerUid)
+        && data.nameAr is string && data.nameAr.size() >= 2 && data.nameAr.size() <= 160
+        && data.serviceType is string && data.serviceType in ['bansher', 'workshop', 'flatbed', 'mobile_mechanic']
+        && data.city is string && data.city.size() >= 1 && data.city.size() <= 64
+        && (!('district' in data) || (data.district is string && data.district.size() <= 120))
+        && (!('streetDescription' in data) || (data.streetDescription is string && data.streetDescription.size() <= 240))
+        && (!('nearestLandmark' in data) || (data.nearestLandmark is string && data.nearestLandmark.size() <= 240))
+        && data.phone is string && data.phone.size() >= 6 && data.phone.size() <= 32
+        && (!('whatsapp' in data) || (data.whatsapp is string && data.whatsapp.size() <= 32))
+        && data.lat is number && data.lat >= -90 && data.lat <= 90
+        && data.lng is number && data.lng >= -180 && data.lng <= 180
+        && data.is24Hours is bool
+        && (!('servicesOffered' in data) || (data.servicesOffered is list && data.servicesOffered.size() <= 15 && (data.servicesOffered.size() == 0 || data.servicesOffered[0] is string)))
+        && data.freeRegistered == true
+        && (!('verified' in data) || data.verified is bool)
+        && (!('rating' in data) || (data.rating is number && data.rating >= 1 && data.rating <= 5))
+        && (!('ratingCount' in data) || (data.ratingCount is int && data.ratingCount >= 0))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidRescueRequest(data, requestId) {
+      return data.keys().hasAll([
+          'id', 'ownerUid', 'requesterName', 'phone', 'vehicleInfo',
+          'issueType', 'lat', 'lng', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerUid', 'requesterName', 'phone', 'vehicleInfo',
+          'issueType', 'issueDetails', 'lat', 'lng', 'streetDescription',
+          'nearestLandmark', 'destinationText', 'compassHeading', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.id == requestId
+        && isValidId(data.id)
+        && isValidId(data.ownerUid)
+        && data.requesterName is string && data.requesterName.size() >= 1 && data.requesterName.size() <= 100
+        && data.phone is string && data.phone.size() >= 6 && data.phone.size() <= 32
+        && data.vehicleInfo is string && data.vehicleInfo.size() >= 1 && data.vehicleInfo.size() <= 160
+        && data.issueType is string && data.issueType in ['flatbed', 'winch', 'bansher', 'battery', 'mechanical']
+        && (!('issueDetails' in data) || (data.issueDetails is string && data.issueDetails.size() <= 800))
+        && data.lat is number && data.lat >= -90 && data.lat <= 90
+        && data.lng is number && data.lng >= -180 && data.lng <= 180
+        && (!('streetDescription' in data) || (data.streetDescription is string && data.streetDescription.size() <= 240))
+        && (!('nearestLandmark' in data) || (data.nearestLandmark is string && data.nearestLandmark.size() <= 240))
+        && (!('destinationText' in data) || (data.destinationText is string && data.destinationText.size() <= 200))
+        && (!('compassHeading' in data) || (data.compassHeading is number && data.compassHeading >= 0 && data.compassHeading <= 360))
+        && data.status is string && data.status in ['pending', 'dispatched', 'completed']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+
+    // Connection health check doc (read-only)
+    match /test/connection {
+      allow get: if true;
+    }
+
+    // Public user profiles + private PII + private Gemini chats
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserPublicProfile(incoming(), userId)
+        && incoming().role == 'user'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && (isOwner(userId) || isAdmin())
+        && isValidUserPublicProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (isAdmin() || (incoming().role == existing().role && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'updatedAt'])));
+
+      match /private/{docId} {
+        allow get: if isValidId(userId) && isValidId(docId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.uid == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(docId)
+          && isOwner(userId)
+          && isValidUserPrivateInfo(incoming(), userId)
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(docId)
+          && isOwner(userId)
+          && isValidUserPrivateInfo(incoming(), userId)
+          && incoming().uid == existing().uid
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'phone', 'updatedAt']);
+      }
+
+      match /chats/{messageId} {
+        allow get: if isValidId(userId) && isValidId(messageId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.userId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(messageId)
+          && isOwner(userId)
+          && isValidChatMessage(incoming(), userId)
+          && incoming().createdAt == request.time;
+        allow delete: if isValidId(userId) && isValidId(messageId) && isOwner(userId);
+      }
+
+      match /favorites/{favoriteId} {
+        allow get: if isValidId(userId) && isValidId(favoriteId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.userId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(favoriteId)
+          && isOwner(userId)
+          && isValidFavoriteItem(incoming(), userId, favoriteId)
+          && incoming().createdAt == request.time;
+        allow delete: if isValidId(userId) && isValidId(favoriteId) && isOwner(userId);
+      }
+    }
+
+    // Certified Yard Stores (Publicly browsable marketplace directory; ratings updated atomically or by owner)
+    match /stores/{storeId} {
+      allow get: if isValidId(storeId);
+      allow list: if resource.data.oathPledgeAccepted == true;
+      allow create: if isValidId(storeId)
+        && isVerifiedUser()
+        && isValidYardStore(incoming(), storeId)
+        && incoming().ownerUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(storeId)
+        && isVerifiedUser()
+        && isValidYardStore(incoming(), storeId)
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin()
+          || (
+            existing().ownerUid == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'nameAr', 'nameEn', 'city', 'district', 'descriptionAr',
+              'specialties', 'availableCarsForParts', 'totalListings', 'isOpen', 'workingHours', 'updatedAt'
+            ])
+          )
+          || (
+            // Customer rating update synchronized atomically with /stores/{storeId}/ratings/{uid}
+            existsAfter(/databases/$(database)/documents/stores/$(storeId)/ratings/$(request.auth.uid))
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'averageRating', 'ratingCount', 'rating', 'reviewsCount', 'updatedAt'
+            ])
+          )
+        );
+
+      match /ratings/{userId} {
+        allow get: if isValidId(storeId) && isValidId(userId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.userId == request.auth.uid;
+        allow create, update: if isValidId(storeId) && isValidId(userId)
+          && isOwner(userId)
+          && isValidStoreRating(incoming(), storeId, userId)
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/stores/$(storeId));
+      }
+    }
+
+    // Classified Ads
+    match /classifieds/{adId} {
+      allow get: if isValidId(adId);
+      allow list: if resource.data.status in ['active', 'sold'];
+      allow create: if isValidId(adId)
+        && isVerifiedUser()
+        && isValidClassifiedAd(incoming(), adId)
+        && incoming().ownerUid == request.auth.uid
+        && incoming().status == 'active'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(adId)
+        && isVerifiedUser()
+        && isValidClassifiedAd(incoming(), adId)
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin()
+          || (
+            existing().ownerUid == request.auth.uid
+            && existing().status != 'sold'
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'titleAr', 'titleEn', 'price', 'priceType', 'descriptionAr', 'status', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isValidId(adId)
+        && isVerifiedUser()
+        && (isAdmin() || existing().ownerUid == request.auth.uid);
+    }
+
+    // Free-registered Roadside Rescue Providers (Workshops, Tire Shops, Flatbeds/Winches)
+    match /rescue_providers/{providerId} {
+      allow get: if isValidId(providerId);
+      allow list: if resource.data.freeRegistered == true;
+      allow create: if isValidId(providerId)
+        && isVerifiedUser()
+        && isValidRescueProvider(incoming(), providerId)
+        && incoming().ownerUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(providerId)
+        && isVerifiedUser()
+        && isValidRescueProvider(incoming(), providerId)
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin()
+          || (
+            existing().ownerUid == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'nameAr', 'serviceType', 'city', 'district', 'streetDescription',
+              'nearestLandmark', 'phone', 'whatsapp', 'lat', 'lng', 'is24Hours',
+              'servicesOffered', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isValidId(providerId)
+        && isVerifiedUser()
+        && (isAdmin() || existing().ownerUid == request.auth.uid);
+    }
+
+    // Roadside Rescue & Flatbed Dispatch Requests (PII strictly isolated to owner or admin)
+    match /rescue_requests/{requestId} {
+      allow get: if isValidId(requestId) && (isOwner(existing().ownerUid) || isAdmin());
+      allow list: if isVerifiedUser() && resource.data.ownerUid == request.auth.uid;
+      allow create: if isValidId(requestId)
+        && isVerifiedUser()
+        && isValidRescueRequest(incoming(), requestId)
+        && incoming().ownerUid == request.auth.uid
+        && incoming().status == 'pending'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(requestId)
+        && isVerifiedUser()
+        && isValidRescueRequest(incoming(), requestId)
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin()
+          || (
+            existing().ownerUid == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'issueDetails', 'streetDescription', 'nearestLandmark', 'destinationText', 'status', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isValidId(requestId)
+        && isVerifiedUser()
+        && (isAdmin() || existing().ownerUid == request.auth.uid);
+    }
+  }
+}

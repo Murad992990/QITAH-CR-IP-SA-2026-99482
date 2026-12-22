@@ -1,0 +1,216 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  /* Signature Luxury Golden-Amber & Warm Sunset Orange Palette (الذهبي والبرتقالي الفاخر) */
+  --color-amber-50: #fff4d6;
+  --color-amber-100: #ffe6a8;
+  --color-amber-200: #ffd270;
+  --color-amber-300: #ffbc3b;
+  --color-amber-400: #ffa514;
+  --color-amber-500: #f28c0c;
+  --color-amber-600: #d96b06;
+  --color-amber-700: #b54d08;
+  --color-amber-800: #8f3a0c;
+  --color-amber-900: #6e2d0e;
+  --color-amber-950: #3d1605;
+
+  /* Rich Obsidian Black & Smoked Bronze-Charcoal Neutrals (أسود فاخر بدون أي أبيض) */
+  --color-slate-50: #fff2d6;
+  --color-slate-100: #fce6be;
+  --color-slate-200: #eed2a2;
+  --color-slate-300: #d9b882;
+  --color-slate-400: #bc9964;
+  --color-slate-500: #997948;
+  --color-slate-600: #6e5531;
+  --color-slate-700: #3d2e1b;
+  --color-slate-800: #261c11;
+  --color-slate-900: #120e09;
+  --color-slate-950: #070504;
+
+  /* Replace pure blinding white utility with warm luminous champagne gold */
+  --color-white: #fff2d6;
+}
+
+@layer base {
+  :root {
+    --font-arabic: 'IBM Plex Sans Arabic', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-latin: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+    --sat: env(safe-area-inset-top, 0px);
+    --sar: env(safe-area-inset-right, 0px);
+    --sab: env(safe-area-inset-bottom, 0px);
+    --sal: env(safe-area-inset-left, 0px);
+    color-scheme: dark;
+  }
+
+  html {
+    overflow-x: hidden;
+    max-width: 100%;
+    scroll-behavior: smooth;
+    background-color: #070504;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  @media (max-width: 639px) {
+    html {
+      font-size: 14.75px;
+    }
+  }
+
+  /* Deep Obsidian Black + Golden-Orange (Default & Dark Mode) */
+  body {
+    font-family: var(--font-arabic), var(--font-latin);
+    background-color: #070504;
+    color: #fce6be;
+    overflow-x: hidden;
+    max-width: 100%;
+    line-height: 1.65;
+    letter-spacing: 0.005em;
+    transition: background-color 0.25s ease, color 0.25s ease;
+  }
+
+  /* Daytime Automatic Adaptation: Rich Warm Espresso-Bronze & Glowing Gold-Orange (ZERO White) */
+  html:not(.dark) {
+    --color-slate-950: #110c07;
+    --color-slate-900: #1b130b;
+    --color-slate-800: #332414;
+    --color-slate-700: #4c361e;
+  }
+
+  html:not(.dark) body {
+    background-color: #110c07;
+    color: #fff0d1;
+  }
+
+  [dir="ltr"] body {
+    font-family: var(--font-latin), var(--font-arabic);
+  }
+
+  /* Crisp, high-clarity headings and lettering across all sections */
+  h1, h2, h3, h4 {
+    color: #fff2d6;
+    text-wrap: balance;
+    letter-spacing: -0.01em;
+  }
+
+  input, select, textarea {
+    color: #fff2d6;
+    background-color: #0d0906;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: #a88856;
+    opacity: 1;
+  }
+
+  option {
+    background-color: #120e09;
+    color: #fff2d6;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Luxury Section Rhythm & Golden-Orange Hairline Separators
+   --------------------------------------------------------------------------- */
+.qitah-section-band {
+  position: relative;
+  border-top: 1px solid rgb(242 140 12 / 0.24);
+}
+
+.qitah-section-band-alt {
+  background: linear-gradient(180deg, #0d0906 0%, #090705 100%);
+}
+
+.qitah-section-band-deep {
+  background: linear-gradient(180deg, #070504 0%, #0b0805 100%);
+}
+
+.qitah-gold-hairline {
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, rgb(242 140 12 / 0.55) 25%, rgb(255 188 59 / 0.85) 50%, rgb(242 140 12 / 0.55) 75%, transparent 100%);
+}
+
+.qitah-gold-gradient-text {
+  background: linear-gradient(135deg, #ffe08a 0%, #ffa514 55%, #f97316 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ---------------------------------------------------------------------------
+   Google Play / Android 15+ Edge-to-Edge & iOS Notch Safe-Area Utilities
+   --------------------------------------------------------------------------- */
+.safe-pt {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.safe-pb {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.safe-px {
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+}
+
+.safe-inset-modal {
+  padding-top: max(1rem, env(safe-area-inset-top, 0px));
+  padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px));
+  padding-left: max(1rem, env(safe-area-inset-left, 0px));
+  padding-right: max(1rem, env(safe-area-inset-right, 0px));
+}
+
+.safe-bottom-nav {
+  padding-bottom: max(0.375rem, env(safe-area-inset-bottom, 0px));
+  padding-left: max(0.5rem, env(safe-area-inset-left, 0px));
+  padding-right: max(0.5rem, env(safe-area-inset-right, 0px));
+}
+
+.safe-footer-pb {
+  padding-bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
+}
+
+.safe-toast-bottom {
+  bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
+}
+
+.safe-dock-bottom {
+  bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));
+}
+
+@media (min-width: 1024px) {
+  .safe-footer-pb {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .safe-toast-bottom {
+    bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .safe-dock-bottom {
+    bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* Custom golden-bronze obsidian scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: #070504;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #4c361e;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #f28c0c;
+}
